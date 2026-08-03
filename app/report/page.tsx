@@ -102,6 +102,12 @@ function ReportContent() {
   // Dominant archetype
   const dominantArchetype = Object.entries(data.archetypeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] as ArchetypeKey | undefined
 
+  // Second most common pattern, if more than one showed up
+  const rankedArchetypes = Object.entries(data.archetypeCounts)
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+  const secondaryArchetype = rankedArchetypes[1]?.[0] as ArchetypeKey | undefined
+
   // Group Courage Economy Score
   const ces = data.ces ?? 0
   const cesBand = getCesBand(ces)
@@ -183,6 +189,35 @@ function ReportContent() {
             <p className="text-white/70 text-base leading-relaxed italic">
               {archetypes[dominantArchetype].tagline}
             </p>
+
+            <div className="mt-6 space-y-4 text-white/65 text-sm leading-relaxed">
+              {archetypes[dominantArchetype].body.split('\n\n').map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Secondary pattern */}
+        {secondaryArchetype && archetypes[secondaryArchetype] && (
+          <div className="mb-10">
+            <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-3">
+              Secondary Pattern
+            </p>
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <h3 className="text-lg font-semibold text-white mb-2">
+                {archetypes[secondaryArchetype].name}
+              </h3>
+              <span className="inline-block bg-white/10 text-white/50 text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full mb-4">
+                Secondary gap: {archetypes[secondaryArchetype].primaryGap}
+              </span>
+              <p className="text-white/60 text-sm leading-relaxed italic">
+                {archetypes[secondaryArchetype].tagline}
+              </p>
+              <p className="text-white/45 text-sm leading-relaxed mt-3">
+                {archetypes[secondaryArchetype].body.split('\n\n')[0]}
+              </p>
+            </div>
           </div>
         )}
 
@@ -294,6 +329,23 @@ function ReportContent() {
                     </div>
                   ))}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Courage Economy */}
+        {dominantArchetype && archetypes[dominantArchetype] && (
+          <div className="mb-10">
+            <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-3">
+              The Path Forward
+            </p>
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <h3 className="text-sm font-semibold text-white/80 mb-3 uppercase tracking-wide">
+                The Courage Economy
+              </h3>
+              <p className="text-white/60 text-sm leading-relaxed">
+                {archetypes[dominantArchetype].courageEconomy}
+              </p>
             </div>
           </div>
         )}
