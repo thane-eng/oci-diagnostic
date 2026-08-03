@@ -1,6 +1,17 @@
 import Link from 'next/link'
 
-export default function Home() {
+interface HomeProps {
+  searchParams?: { company?: string; engagement_id?: string }
+}
+
+export default function Home({ searchParams }: HomeProps) {
+  // Carry the engagement parameters through to the survey, so someone who lands on
+  // the front page instead of the tagged /survey link still gets tagged correctly.
+  const params = new URLSearchParams()
+  if (searchParams?.company) params.set('company', searchParams.company)
+  if (searchParams?.engagement_id) params.set('engagement_id', searchParams.engagement_id)
+  const surveyHref = params.toString() ? '/survey?' + params.toString() : '/survey'
+
   return (
     <main className="min-h-screen bg-[#0f1f30] flex flex-col">
       {/* Header */}
@@ -59,7 +70,7 @@ export default function Home() {
         </div>
 
         <Link
-          href="/survey"
+          href={surveyHref}
           className="inline-flex items-center justify-center bg-white text-[#0f1f30] font-semibold px-8 py-4 rounded-lg text-lg hover:bg-white/90 transition-colors w-full md:w-auto md:self-start"
         >
           Begin the Diagnostic →
