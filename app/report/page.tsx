@@ -27,6 +27,8 @@ interface ReportData {
   totalResponses: number
   archetypeCounts: Record<string, number>
   elementAverages: Record<string, number>
+  ces: number
+  elementCes: Record<string, number>
   departmentCounts: Record<string, number>
   roleCounts: Record<string, number>
 }
@@ -37,6 +39,13 @@ function getScoreColor(avg: number) {
   if (pct <= 0.60) return { bar: 'bg-amber-400', text: 'text-amber-400', label: 'Notable gap' }
   if (pct <= 0.75) return { bar: 'bg-yellow-300', text: 'text-yellow-300', label: 'Some gap' }
   return { bar: 'bg-emerald-400', text: 'text-emerald-400', label: 'Strong' }
+}
+
+function getCesBand(score: number) {
+  if (score < 25) return { label: 'Lie Economy', barColor: '#EF4444', bg: 'bg-red-900/20', border: 'border-red-500/20', text: 'text-red-400' }
+  if (score < 50) return { label: 'Transitional', barColor: '#F59E0B', bg: 'bg-amber-900/20', border: 'border-amber-500/20', text: 'text-amber-400' }
+  if (score < 75) return { label: 'Emerging Courage Economy', barColor: '#60A5FA', bg: 'bg-blue-900/20', border: 'border-blue-500/20', text: 'text-blue-400' }
+  return { label: 'Courage Economy', barColor: '#34D399', bg: 'bg-emerald-900/20', border: 'border-emerald-500/20', text: 'text-emerald-400' }
 }
 
 function ReportContent() {
@@ -93,6 +102,10 @@ function ReportContent() {
   // Dominant archetype
   const dominantArchetype = Object.entries(data.archetypeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] as ArchetypeKey | undefined
 
+  // Group Courage Economy Score
+  const ces = data.ces ?? 0
+  const cesBand = getCesBand(ces)
+
   return (
     <div className="min-h-screen bg-[#0f1f30] text-white">
       {/* Header */}
@@ -114,6 +127,44 @@ function ReportContent() {
           </h1>
           <p className="text-white/40 text-sm">
             Engagement ID: {data.engagementId} · {totalResponses} response{totalResponses !== 1 ? 's' : ''}
+          </p>
+        </div>
+
+        {/* Group Courage Economy Score */}
+        <div className={`mb-10 rounded-2xl border p-8 ${cesBand.bg} ${cesBand.border}`}>
+          <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-4">
+            Courage Economy Score · Group Average
+          </p>
+          <div className="flex items-end gap-3 mb-4">
+            <span className={`text-5xl font-semibold ${cesBand.text}`}>{ces}</span>
+            <span className="text-white/40 text-sm mb-2">/ 100</span>
+            <span className={`text-sm font-medium mb-2 ml-2 ${cesBand.text}`}>{cesBand.label}</span>
+          </div>
+          <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden mb-8">
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${Math.max(0, Math.min(100, ces))}%`, backgroundColor: cesBand.barColor }}
+            />
+          </div>
+          <div className="space-y-3">
+            {ELEMENTS.map(el => {
+              const elCes = data.elementCes?.[el.key] ?? 0
+              return (
+                <div key={el.key} className="flex items-center gap-3">
+                  <span className="text-white/50 text-xs w-36 flex-shrink-0">{el.label}</span>
+                  <div className="h-1.5 flex-1 bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${Math.max(0, Math.min(100, elCes))}%`, backgroundColor: getCesBand(elCes).barColor }}
+                    />
+                  </div>
+                  <span className="text-white/40 text-xs w-8 text-right">{elCes}</span>
+                </div>
+              )
+            })}
+          </div>
+          <p className="text-white/30 text-xs mt-6">
+            Averaged across {totalResponses} response{totalResponses !== 1 ? 's' : ''}.
           </p>
         </div>
 
