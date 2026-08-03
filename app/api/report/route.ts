@@ -66,12 +66,24 @@ export async function GET(req: NextRequest) {
             elementAverages[el] = count > 0 ? Math.round((elementSums[el] / count) * 10) / 10 : 0
       }
 
+  // Courage Economy Score, same formula as the individual view (each element scores 4-16)
+  const totalAverage = ['IW', 'CUR', 'CHA', 'TRU', 'COM'].reduce(
+    (sum, el) => sum + (elementAverages[el] ?? 0),
+    0
+  )
+  const ces = Math.round(((totalAverage - 20) / 60) * 100)
+  const elementCes: Record<string, number> = {}
+  for (const el of ['IW', 'CUR', 'CHA', 'TRU', 'COM']) {
+    elementCes[el] = Math.round((((elementAverages[el] ?? 0) - 4) / 12) * 100)
+  }
   return NextResponse.json({
         engagementId,
         company,
         totalResponses: records.length,
         archetypeCounts,
         elementAverages,
+        ces,
+        elementCes,
         departmentCounts,
         roleCounts,
   })
