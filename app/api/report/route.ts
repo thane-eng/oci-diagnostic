@@ -16,7 +16,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'engagement_id is required' }, { status: 400 })
   }
 
-  const formula = `({Engagement ID}="${engagementId}")`
+  const normalizedId = engagementId.trim().toLowerCase().replace(/"/g, '')
+  const formula = `(LOWER(TRIM({Engagement ID} & "")) = "${normalizedId}")`
     const url = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_TABLE_NAME)}?filterByFormula=${encodeURIComponent(formula)}&pageSize=100`
 
   const res = await fetch(url, {
