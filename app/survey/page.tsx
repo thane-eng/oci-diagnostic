@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
 import { scoredQuestions, forcedChoiceQuestions, ROLE_OPTIONS } from '@/lib/questions'
@@ -28,6 +28,7 @@ function SurveyPageInner() {
   const [scores, setScores] = useState<Record<number, number>>({})
   const [choices, setChoices] = useState<Record<number, 'A' | 'B'>>({})
   const [selected, setSelected] = useState<number | 'A' | 'B' | null>(null)
+  const submittingRef = useRef(false)
 
   const totalScoredQ = scoredQuestions.length
   const totalForcedQ = forcedChoiceQuestions.length
@@ -55,7 +56,7 @@ function SurveyPageInner() {
     setSelected(value)
   }
 
-  function handleNext() {
+  async function handleNext() {
     if (selected === null) return
 
     if (phase === 'survey') {
@@ -85,40 +86,37 @@ function SurveyPageInner() {
           forcedChoices: newChoices,
         })
 
-        fetch('/api/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: profile.name,
-            role: profile.role,
-            department: profile.department,
-            company,
-            engagementId,
-            primary: result.primaryArchetype,
-            secondary: result.secondaryArchetype ?? '',
-            scores: result.elementScores,
-            answers: {
-              ...scores,
-              ...Object.fromEntries(
-                Object.entries(newChoices).map(([k, v]) => [k, v])
-              ),
-            },
-          }),
-        }).catch(console.error)
+        if (submittingRef.current) return
+        submittingRef.current = true
 
-        const params = new URLSearchParams({
-          name: profile.name,
-          role: profile.role,
-          dept: profile.department,
-          primary: result.primaryArchetype,
-          secondary: result.secondaryArchetype ?? '',
-          IW: String(result.elementScores.IW),
-          CUR: String(result.elementScores.CUR),
-          CHA: String(result.elementScores.CHA),
-          TRU: String(result.elementScores.TRU),
-          COM: String(result.elementScores.COM),
-        })
-        router.push(`/results?${params.toString()}`)
+        try {
+          await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: profile.name,
+              role: profile.role,
+              department: profile.department,
+              company,
+              engagementId,
+              primary: result.primaryArchetype,
+              secondary: result.secondaryArchetype ?? '',
+              scores: result.elementScores,
+              answers: {
+                ...scores,
+                ...Object.fromEntries(
+                  Object.entries(newChoices).map(([k, v]) => [k, v])
+                ),
+              },
+            }),
+          })
+        } catch (err) {
+          console.error(err)
+        }
+
+        // Individual results are intentionally not shown to respondents.
+        // Aggregated results for the whole group live at /report.
+        router.push('/thank-you')
       }
     }
   }
@@ -343,7 +341,7 @@ function SurveyPageInner() {
                 : 'bg-white/20 text-white/30 cursor-not-allowed'
             }`}
           >
-            {currentQ + 1 < totalForcedQ ? 'Next →' : 'See My Results →'}
+            {currentQ + 1 < totalForcedQ ? 'Next →' : 'Submit →'}
           </button>
         </div>
       </div>
