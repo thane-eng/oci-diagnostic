@@ -85,28 +85,18 @@ export function calculateScores(input: ScoringInput): ScoringResult {
   primary = getArchetypeForPair(ranked[0], ranked[1])
 
   if (!primary) {
-    // Bottom 2 don't form a defined pair — need to look at alternatives
-    // Check if there's a tie between positions 1 and 2 that creates ambiguity
-    // Try all combinations of the 3 lowest elements to find a valid pair
-    const bottom3 = ranked.slice(0, 3)
-    for (let i = 0; i < bottom3.length; i++) {
-      for (let j = i + 1; j < bottom3.length; j++) {
-        const candidate = getArchetypeForPair(bottom3[i], bottom3[j])
-        if (candidate) {
-          // Check if a tiebreaker exists between this and another candidate
-          const otherCandidates = bottom3
-            .filter((_, idx) => idx !== i && idx !== j)
-            .flatMap(e => {
-              const others = elements.filter(el => el !== e)
-              return others.map(el => getArchetypeForPair(e, el)).filter(Boolean) as ArchetypeKey[]
-            })
-
-          primary = candidate
-          primaryElements = [bottom3[i], bottom3[j]]
-          break
-        }
+    // The two weakest elements aren't an adjacent pair in the model.
+    // Anchor on the weakest element and pair it with the next-lowest element
+    // that completes a recognized pattern. Every element is adjacent to
+    // exactly two others, so this always resolves - and it guarantees the
+    // diagnosis names the organization's most acute weakness.
+    for (let i = 2; i < ranked.length; i++) {
+      const candidate = getArchetypeForPair(ranked[0], ranked[i])
+      if (candidate) {
+        primary = candidate
+        primaryElements = [ranked[0], ranked[i]]
+        break
       }
-      if (primary) break
     }
   }
 
