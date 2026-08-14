@@ -22,8 +22,8 @@ body {
 
 /* ---------------------------------------------------------------
    Print / PDF export
-   Chrome drops background colors when printing and will slice
-   cards in half at page boundaries. Both are fixed here.
+   Chrome drops background colors when printing and, with no page
+   break rules, slices cards in half at page boundaries.
 ---------------------------------------------------------------- */
 @media print {
   @page {
@@ -42,39 +42,45 @@ body {
     animation: none !important;
   }
 
-  /* 2. Never split a card across two pages. */
+  /* 2. Major sections start at the top of a fresh page. Forced breaks
+     are honoured far more reliably than break-inside: avoid. */
+  .print-break-before {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* 3. Keep a card whole where it can fit on one page. */
   .max-w-3xl > div,
   [class*='rounded-2xl'] {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
-  /* Escape hatch: add this class to any card taller than one page,
-     otherwise the rule above leaves a large blank area. */
+  /* Escape hatch for any card taller than a single page. */
   .print-allow-break,
   .print-allow-break * {
-    break-inside: auto;
-    page-break-inside: auto;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
-  /* 3. Don't strand a heading or eyebrow label at the foot of a page. */
+  /* 4. Do not strand a heading or eyebrow label at the foot of a page. */
   h1, h2, h3, h4,
   p[class*='uppercase'] {
-    break-after: avoid;
-    page-break-after: avoid;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
-  /* 4. Keep each score row glued to its bar. */
+  /* 5. Keep each score row glued to its bar. */
   .space-y-2 > *,
   .space-y-3 > *,
   .space-y-4 > *,
   .space-y-5 > *,
   .space-y-6 > * {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
-  /* 5. No single-line orphans in the narrative sections. */
+  /* 6. No single-line orphans in the narrative sections. */
   p {
     orphans: 3;
     widows: 3;
