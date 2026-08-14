@@ -19,3 +19,64 @@ body {
   margin-bottom: 1.25rem;
   line-height: 1.8;
 }
+
+/* ---------------------------------------------------------------
+   Print / PDF export
+   Chrome drops background colors when printing and will slice
+   cards in half at page boundaries. Both are fixed here.
+---------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  /* 1. Keep the dark theme and accent colors in the printed PDF. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Bars animate in on mount; freeze them so they print full width. */
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* 2. Never split a card across two pages. */
+  .max-w-3xl > div,
+  [class*='rounded-2xl'] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Escape hatch: add this class to any card taller than one page,
+     otherwise the rule above leaves a large blank area. */
+  .print-allow-break,
+  .print-allow-break * {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  /* 3. Don't strand a heading or eyebrow label at the foot of a page. */
+  h1, h2, h3, h4,
+  p[class*='uppercase'] {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 4. Keep each score row glued to its bar. */
+  .space-y-2 > *,
+  .space-y-3 > *,
+  .space-y-4 > *,
+  .space-y-5 > *,
+  .space-y-6 > * {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* 5. No single-line orphans in the narrative sections. */
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+}
