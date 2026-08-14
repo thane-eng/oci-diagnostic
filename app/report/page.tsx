@@ -176,7 +176,7 @@ function ReportContent() {
 
         {/* Dominant pattern callout */}
         {dominantArchetype && archetypes[dominantArchetype] && (
-          <div className="mb-10 bg-white/5 border border-white/15 rounded-2xl p-8">
+          <div className="mb-10 bg-white/5 border border-white/15 rounded-2xl p-8 print-break-before">
             <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-3">
               Dominant Pattern
             </p>
@@ -222,7 +222,7 @@ function ReportContent() {
         )}
 
         {/* Archetype distribution */}
-        <div className="mb-10">
+        <div className="mb-10 print-break-before">
           <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-4">
             Archetype Distribution
           </p>
@@ -293,7 +293,7 @@ function ReportContent() {
 
         {/* Department breakdown */}
         {Object.keys(data.departmentCounts).length > 0 && (
-          <div className="mb-10">
+          <div className="mb-10 print-break-before">
             <p className="text-white/40 text-xs font-semibold tracking-widest uppercase mb-4">
               Responses by Department
             </p>
