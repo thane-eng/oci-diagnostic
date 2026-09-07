@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { LegalNotice } from '@/lib/copyright'
 
 interface HomeProps {
   searchParams?: { company?: string; engagement_id?: string }
@@ -75,6 +76,10 @@ export default function Home({ searchParams }: HomeProps) {
         >
           Begin the Diagnostic →
         </Link>
+      </div>
+
+      <div className="px-8 pb-8">
+        <LegalNotice />
       </div>
     </main>
   )

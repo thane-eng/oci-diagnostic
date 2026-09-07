@@ -1,3 +1,5 @@
+import { LegalNotice } from '@/lib/copyright'
+
 export default function ThankYouPage() {
   return (
     <div className="min-h-screen bg-[#0f1f30] text-white flex items-center justify-center px-6">
@@ -16,6 +18,7 @@ export default function ThankYouPage() {
           report, which is reviewed and shared with your organization by Bellomo Leadership.
         </p>
         <p className="text-white/30 text-xs mt-10">You can close this window.</p>
+        <LegalNotice className="mt-10" />
       </div>
     </div>
   )

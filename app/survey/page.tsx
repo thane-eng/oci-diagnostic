@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
 import { scoredQuestions, forcedChoiceQuestions, ROLE_OPTIONS } from '@/lib/questions'
 import { calculateScores } from '@/lib/scoring'
+import { LegalNotice } from '@/lib/copyright'
 
 type Phase = 'profile' | 'survey' | 'forcedchoice'
 
@@ -206,6 +207,7 @@ function SurveyPageInner() {
                 Start the Diagnostic →
               </button>
             </form>
+            <LegalNotice className="mt-10" />
           </div>
         </div>
       </div>
@@ -273,6 +275,7 @@ function SurveyPageInner() {
             >
               {currentQ + 1 < totalScoredQ ? 'Next →' : 'Continue →'}
             </button>
+            <LegalNotice className="mt-10" />
           </div>
         </div>
       </div>
@@ -343,6 +346,7 @@ function SurveyPageInner() {
           >
             {currentQ + 1 < totalForcedQ ? 'Next →' : 'Submit →'}
           </button>
+          <LegalNotice className="mt-10" />
         </div>
       </div>
     </div>

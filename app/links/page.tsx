@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { LegalNotice } from '@/lib/copyright'
 
 function slugify(value: string) {
   return value
@@ -104,6 +105,7 @@ export default function LinksPage() {
         ) : (
           <p className="text-white/30 text-sm">Enter a company name to generate links.</p>
         )}
+        <LegalNotice className="mt-16" />
       </div>
     </div>
   )

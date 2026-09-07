@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { archetypes } from '@/lib/archetypes'
 import type { ArchetypeKey } from '@/lib/questions'
+import { LegalNotice } from '@/lib/copyright'
 
 const ELEMENTS: { key: string; label: string }[] = [
   { key: 'IW', label: 'Important Work' },
@@ -368,9 +369,7 @@ function ReportContent() {
 
         {/* Footer */}
         <div className="mt-12 text-center">
-          <p className="text-white/20 text-xs">
-            Bellomo Leadership · Operational Courage Index · {new Date().getFullYear()}
-          </p>
+          <LegalNotice />
         </div>
       </div>
     </div>
